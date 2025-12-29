@@ -1,10 +1,13 @@
 package cz.engeto.genesis.model;
 
 import java.util.UUID;
+import jakarta.validation.constraints.NotEmpty;
 
 public class User {
     private int id;
+    @NotEmpty
     private String name;
+    @NotEmpty
     private String surname;
 
 
