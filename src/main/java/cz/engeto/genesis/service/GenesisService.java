@@ -1,11 +1,13 @@
 package cz.engeto.genesis.service;
 
+import cz.engeto.genesis.exception.GenesisException;
 import cz.engeto.genesis.model.User;
 import cz.engeto.genesis.model.UserLong;
 import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import javax.xml.transform.Result;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
@@ -93,6 +95,44 @@ public class GenesisService {
         connection.close();
         return response;
     }
+
+    public User getUser(int id) throws SQLException
+    {
+        Connection connection = getConnection();
+        ResponseEntity response;
+        PreparedStatement statement = connection.prepareStatement("select * from users where id = ?");
+        statement.setInt(1,id);
+        int count = statement.executeUpdate();
+        ResultSet resultSet = statement.executeQuery();
+        if(resultSet.next())
+        {
+            User user = new User(resultSet.getInt("id"),resultSet.getString("name"),resultSet.getString("surname"));
+            return user;
+        }
+        else
+        {
+            throw new GenesisException("No user exists with the given ID. Given ID: " + id);
+        }
+    };
+
+    public UserLong getUserLong(int id) throws SQLException
+    {
+        Connection connection = getConnection();
+        ResponseEntity response;
+        PreparedStatement statement = connection.prepareStatement("select * from users where id = ?");
+        statement.setInt(1,id);
+        int count = statement.executeUpdate();
+        ResultSet resultSet = statement.executeQuery();
+        if(resultSet.next())
+        {
+            UserLong user = new UserLong(resultSet.getInt("id"),resultSet.getString("name"),resultSet.getString("surname"),resultSet.getString("personID"),resultSet.getString("uuid"));
+            return user;
+        }
+        else
+        {
+            throw new GenesisException("No user exists with the given ID. Given ID: " + id);
+        }
+    };
 
     public ResponseEntity<String> updateUser(User user) throws SQLException{
         Connection connection = getConnection();
