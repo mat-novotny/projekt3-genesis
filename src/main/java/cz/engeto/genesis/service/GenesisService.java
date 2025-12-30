@@ -2,21 +2,35 @@ package cz.engeto.genesis.service;
 
 import cz.engeto.genesis.exception.GenesisException;
 import cz.engeto.genesis.model.User;
-import cz.engeto.genesis.model.UserLong;
+import cz.engeto.genesis.model.UserShort;
+import cz.engeto.genesis.repository.GenesisRepository;
 import org.apache.coyote.Response;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Example;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.repository.query.FluentQuery;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.util.JSONPObject;
 
 import javax.xml.transform.Result;
 import java.io.BufferedReader;
 import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
-
+import java.util.*;
+import java.util.function.Function;
+@Service
 public class GenesisService {
+
+    @Autowired
+    GenesisRepository genesisRepository;
+
+
     public Connection getConnection() throws SQLException {
         return DriverManager.getConnection("jdbc:mysql://localhost:3306/genesis", "root", "heslo");
     }
@@ -41,17 +55,10 @@ public class GenesisService {
         }
     }
 
-    public ResponseEntity<String> addUser(UserLong user) throws SQLException {
-        Connection connection = getConnection();
-        ArrayList<String> IDsUsed = new ArrayList<String>();
+    public ResponseEntity addUser(User user) throws SQLException {
+        List<String> IDsUsed = genesisRepository.findAllpersonIDs();
         ResponseEntity response;
-        Statement statement = connection.createStatement();
-
-        ResultSet resultSet = statement.executeQuery("select personID from users");
-        while (resultSet.next())
-        {
-            IDsUsed.add(resultSet.getString("personID"));
-        }
+        user.setUuid(UUID.randomUUID().toString());
 
         if(isIdValid(user.getPersonID()))
         {
@@ -61,121 +68,77 @@ public class GenesisService {
             }
             else
             {
-                PreparedStatement preparedStatement = connection.prepareStatement("insert into users values (?,?,?,?)");
-                preparedStatement.setString(1, user.getName());
-                preparedStatement.setString(2, user.getSurname());
-                preparedStatement.setString(3, user.getPersonID());
-                preparedStatement.setString(4, user.getUuid().toString());
-                preparedStatement.executeUpdate();
-                response = new ResponseEntity<>(user.toString(),HttpStatus.OK);
+                genesisRepository.save(user);
+                response = new ResponseEntity<>(user,HttpStatus.OK);
             }
         }
         else
         {
             response = new ResponseEntity<>("Given personID is not a valid value. Given personID: " + user.getPersonID(),HttpStatus.BAD_REQUEST);
         }
-        connection.close();
         return response;
     }
 
-    public ResponseEntity<String> deleteUser(int id) throws SQLException{
-        Connection connection = getConnection();
-        ResponseEntity response;
-        PreparedStatement statement = connection.prepareStatement("delete from users where id = ?");
-        statement.setInt(1,id);
-        int count = statement.executeUpdate();
-        if(count==0)
-        {
-            response = new ResponseEntity<>("There are no users with the given ID. Given ID: " + id,HttpStatus.BAD_REQUEST);
-        }
-        else
-        {
-            response = new ResponseEntity<>("User with the ID " + id + " succesfully deleted.",HttpStatus.OK);
-        }
-        connection.close();
-        return response;
+    public void deleteUser(int id) throws SQLException{
+        genesisRepository.deleteById(id);
     }
 
-    public User getUser(int id) throws SQLException
+    public ResponseEntity getUser(int id, boolean detail) throws SQLException
     {
-        Connection connection = getConnection();
+        Optional<User> user = genesisRepository.findById(id);
         ResponseEntity response;
-        PreparedStatement statement = connection.prepareStatement("select * from users where id = ?");
-        statement.setInt(1,id);
-        int count = statement.executeUpdate();
-        ResultSet resultSet = statement.executeQuery();
-        if(resultSet.next())
+        if (user.isPresent())
         {
-            User user = new User(resultSet.getInt("id"),resultSet.getString("name"),resultSet.getString("surname"));
-            return user;
+            if(detail)
+            {
+                response = new ResponseEntity(user.get(),HttpStatus.OK);
+            }
+            else
+            {
+                response = new ResponseEntity(new UserShort(user.get()),HttpStatus.OK);
+            }
         }
         else
         {
-            throw new GenesisException("No user exists with the given ID. Given ID: " + id);
+            response = new ResponseEntity("No user exists with the given ID. Given ID: " + id,HttpStatus.BAD_REQUEST);
         }
+        return response;
     };
 
-    public UserLong getUserLong(int id) throws SQLException
-    {
-        Connection connection = getConnection();
-        ResponseEntity response;
-        PreparedStatement statement = connection.prepareStatement("select * from users where id = ?");
-        statement.setInt(1,id);
-        int count = statement.executeUpdate();
-        ResultSet resultSet = statement.executeQuery();
-        if(resultSet.next())
-        {
-            UserLong user = new UserLong(resultSet.getInt("id"),resultSet.getString("name"),resultSet.getString("surname"),resultSet.getString("personID"),resultSet.getString("uuid"));
-            return user;
-        }
-        else
-        {
-            throw new GenesisException("No user exists with the given ID. Given ID: " + id);
-        }
-    };
 
-    public ResponseEntity<String> updateUser(User user) throws SQLException{
-        Connection connection = getConnection();
+    public ResponseEntity updateUser(User user) throws SQLException{
+
+        Optional<User> userFull = genesisRepository.findById(user.getId());
         ResponseEntity response;
-        PreparedStatement statement = connection.prepareStatement("update users set name = ?, surname = ? where id = ?");
-        statement.setString(1,user.getName());
-        statement.setString(2,user.getSurname());
-        statement.setInt(3,user.getId());
-        int count = statement.executeUpdate();
-        if(count==0)
+        if(userFull.isPresent())
         {
-            response = new ResponseEntity<>("There are no users with the given ID. Given ID: " + user.getId(),HttpStatus.BAD_REQUEST);
+            user.setPersonID(userFull.get().getPersonID());
+            user.setUuid(userFull.get().getUuid());
+            genesisRepository.save(user);
+            response = new ResponseEntity(user,HttpStatus.OK);
         }
         else
         {
-            response = new ResponseEntity<>("User with the ID " + user.getId() + " succesfully updated.",HttpStatus.OK);
+            response = new ResponseEntity("There are no users with the given ID. Given ID: " + user.getId(),HttpStatus.BAD_REQUEST);
         }
-        connection.close();
         return response;
     }
 
-    public List<User> getUsers() throws SQLException {
-        Connection connection = getConnection();
-        Statement statement = connection.createStatement();
-        ResultSet resultSet = statement.executeQuery("select * from users");
-        List<User> userList = new ArrayList<User>();
-        while (resultSet.next())
+    public ResponseEntity getUsers(boolean detail) throws SQLException {
+        List<User> users = genesisRepository.findAll();
+        List<UserShort> usersShort = new ArrayList<UserShort>();
+        if(detail)
         {
-            User user = new User(resultSet.getInt("id"),resultSet.getString("name"),resultSet.getString("surname"));
-            userList.add(user);
+            return new ResponseEntity(users,HttpStatus.OK);
         }
-        return userList;
-    }
-    public List<UserLong> getUsersLong() throws SQLException {
-        Connection connection = getConnection();
-        Statement statement = connection.createStatement();
-        ResultSet resultSet = statement.executeQuery("select * from users");
-        List<UserLong> userList = new ArrayList<UserLong>();
-        while (resultSet.next())
+        else
         {
-            UserLong user = new UserLong(resultSet.getInt("id"),resultSet.getString("name"),resultSet.getString("surname"),resultSet.getString("personID"),resultSet.getString("uuid"));
-            userList.add(user);
+            for(User user:users)
+            {
+                usersShort.add(new UserShort(user));
+            }
+            return new ResponseEntity(usersShort,HttpStatus.OK);
         }
-        return userList;
     }
+
 }
