@@ -79,8 +79,17 @@ public class GenesisService {
         return response;
     }
 
-    public void deleteUser(int id) throws SQLException{
-        genesisRepository.deleteById(id);
+    public ResponseEntity deleteUser(int id) throws SQLException{
+        Optional<User> user = genesisRepository.findById(id);
+        if(user.isPresent())
+        {
+            genesisRepository.deleteById(id);
+            return new ResponseEntity("User with the id " + id + "succesfully deleted.", HttpStatus.OK);
+        }
+        else
+        {
+            return new ResponseEntity("User with the given id doesn't exist. Given id: " + id, HttpStatus.BAD_REQUEST);
+        }
     }
 
     public ResponseEntity getUser(int id, boolean detail) throws SQLException
