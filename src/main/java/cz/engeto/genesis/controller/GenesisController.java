@@ -17,26 +17,26 @@ import java.sql.SQLException;
 public class GenesisController {
     @Autowired
     GenesisService service;
-    @GetMapping("v1/users")
+    @GetMapping("api/v1/users")
     public ResponseEntity getUsers(@RequestParam(required = false) boolean detail) throws SQLException {
 
         return service.getUsers(detail);
     }
-    @GetMapping("v1/users/{ID}")
+    @GetMapping("api/v1/users/{ID}")
     public ResponseEntity getUser(@PathVariable int ID,@RequestParam(required = false) boolean detail) throws SQLException {
             return service.getUser(ID,detail);
     }
 
-    @PostMapping("v1/users")
+    @PostMapping("api/v1/users")
     public ResponseEntity createUser(@Valid @RequestBody User user) throws SQLException {
         return service.addUser(user);
     }
-    @PutMapping("v1/users")
+    @PutMapping("api/v1/users")
     public ResponseEntity updateUser(@Valid @RequestBody User user) throws SQLException {
         return service.updateUser(user);
     }
 
-    @DeleteMapping("v1/users/{ID}")
+    @DeleteMapping("api/v1/users/{ID}")
     public ResponseEntity deleteUser(@PathVariable int ID) throws SQLException {
         return service.deleteUser(ID);
     }

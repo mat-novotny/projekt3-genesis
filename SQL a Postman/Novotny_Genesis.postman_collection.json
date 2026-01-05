@@ -14,7 +14,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"name\":\"Name1\",\r\n    \"surname\":\"Name2\",\r\n    \"personID\":\"jXa4g3H7oPq2\"\r\n}",
+					"raw": "{\r\n    \"name\":\"Matt\",\r\n    \"surname\":\"Roberts\",\r\n    \"personID\":\"cN1vZ8pE5sYx\"\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -22,13 +22,14 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/v1/users",
+					"raw": "http://localhost:8080/api/v1/users",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "8080",
 					"path": [
+						"api",
 						"v1",
 						"users"
 					]
@@ -42,13 +43,14 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/v1/users",
+					"raw": "http://localhost:8080/api/v1/users",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "8080",
 					"path": [
+						"api",
 						"v1",
 						"users"
 					],
@@ -69,13 +71,14 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/v1/users/2?detail=true",
+					"raw": "http://localhost:8080/api/v1/users/2?detail=true",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "8080",
 					"path": [
+						"api",
 						"v1",
 						"users",
 						"2"
@@ -105,15 +108,17 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/v1/users",
+					"raw": "http://localhost:8080/api/v1/users/1",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "8080",
 					"path": [
+						"api",
 						"v1",
-						"users"
+						"users",
+						"1"
 					]
 				}
 			},
@@ -125,13 +130,14 @@
 				"method": "DELETE",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/v1/users/1",
+					"raw": "http://localhost:8080/api/v1/users/1",
 					"protocol": "http",
 					"host": [
 						"localhost"
 					],
 					"port": "8080",
 					"path": [
+						"api",
 						"v1",
 						"users",
 						"1"
@@ -139,6 +145,13 @@
 				}
 			},
 			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseURL",
+			"value": "",
+			"type": "default"
 		}
 	]
 }
