@@ -1,0 +1,123 @@
+﻿<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Genesis resources</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+        <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <table class="mainTable">
+        <tr>
+            <td class="sideBar" id="sideBar">
+            </td>
+            <td class="mainTableCell">
+                <h2>User overview</h2>
+                <input type="checkbox" id="detailToggle" onclick="getUsers()" /><label for="detailToggle">Show all IDs</label>
+                <div id="table_container">
+                </div>
+            </td>
+        </tr>
+    </table>
+
+
+
+
+    <script>
+        fetch('./sidebar.html').then((response) => {
+            return response.text();
+        })
+            .then((html) => {
+                document.getElementById("sideBar").innerHTML = html;
+                document.getElementById("index").style = "background: lightgray;";
+
+            })
+        getUsers();
+        async function getUsers() {
+            var elem = document.getElementById('user_table');
+            if (elem != null) {
+                elem.remove();
+            }
+            const detail = document.getElementById("detailToggle").checked;
+            var cont = document.getElementById("table_container");
+            var table = document.createElement("table");
+            table.id = "user_table"
+
+            fetch('http://localhost:8080/api/v1/users?detail=' + detail)
+                .then((response) => response.json())
+                .then((users) => {
+                    for (const user of users) {
+                        var rowBar = document.createElement("tr");
+                        var cellBar = document.createElement("td");
+                        cellBar.colSpan = 3;
+                        var bar = document.createElement("hr");
+                        cellBar.appendChild(bar);
+                        rowBar.appendChild(cellBar);
+                        table.appendChild(rowBar);
+
+                        var row1 = document.createElement("tr");
+                        var cell0 = document.createElement("td");
+                        var cell1 = document.createElement("td");
+                        var cell2 = document.createElement("td");
+                        var editButton = document.createElement("input")
+                        editButton.type = "button";
+                        editButton.value = "Edit";
+                        editButton.setAttribute("onClick", "redirect(" + user.id + ")");
+                        cell0.innerHTML = "ID:";
+                        cell1.innerHTML = user.id;
+                        cell2.appendChild(editButton);
+                        row1.appendChild(cell0);
+                        row1.appendChild(cell1);
+                        row1.appendChild(cell2);
+                        table.appendChild(row1);
+
+                        var row2 = document.createElement("tr");
+                        var cell3 = document.createElement("td");
+                        var cell4 = document.createElement("td");
+                        cell3.innerHTML = "Name:";
+                        cell4.innerHTML = user.name + " " + user.surname;
+
+                        row2.appendChild(cell3);
+                        row2.appendChild(cell4);
+
+                        table.appendChild(row2);
+
+                        if (detail == true) {
+                            var row3 = document.createElement("tr");
+                            var cell5 = document.createElement("td");
+                            var cell6 = document.createElement("td");
+                            cell5.innerHTML = "PersonID:";
+                            cell6.innerHTML = user.personID;
+
+                            row3.appendChild(cell5);
+                            row3.appendChild(cell6);
+
+                            table.appendChild(row3);
+
+                            var row4 = document.createElement("tr");
+                            var cell7 = document.createElement("td");
+                            var cell8 = document.createElement("td");
+                            cell7.innerHTML = "UUID:";
+                            cell8.innerHTML = user.uuid;
+
+                            row4.appendChild(cell7);
+                            row4.appendChild(cell8);
+
+                            table.appendChild(row4);
+                        }
+
+                    }
+                    cont.appendChild(table);
+                }
+                )
+        }
+
+        function redirect(id) {
+            window.location.href = "http://localhost:8080/userDetail.html?id=" + id;
+        }
+    </script>
+</body>
+
+</html>

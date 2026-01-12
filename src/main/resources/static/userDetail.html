@@ -1,0 +1,250 @@
+﻿<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>User detail | Genesis resources</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <table class="mainTable">
+        <tr>
+            <td class="sideBar" id="sideBar">
+            </td>
+            <td class="mainTableCell" id="formsTable">
+                <h2 id="pageTitle">User details</h2>
+                <div><b id="report"></b></div>
+                <div id="table_container">
+                </div>
+                <table id="controls1">
+                    <tr>
+                        <td>
+                            <input type="button" id="update" value="Update" onclick="updateUserFormToggle()">
+                        </td>
+                        <td>
+                            <input type="button" value="Delete" onclick="deleteUser()">
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    
+
+    <script>
+        fetch('./sidebar.html').then((response) => {
+            return response.text();
+        })
+            .then((html) => {
+                document.getElementById("sideBar").innerHTML = html;
+            });
+        const queryString = window.location.search;
+        const urlParams = new URLSearchParams(queryString);
+        const id = urlParams.get("id");
+        var name = "";
+        var surname = "";
+        getUser();
+
+        async function getUser() {
+            var elem = document.getElementById('user_table');
+            if (elem != null) {
+                elem.remove();
+            }
+            var cont = document.getElementById("table_container");
+            var table = document.createElement("table");
+            table.id = "user_table"
+
+            const response = await fetch('http://localhost:8080/api/v1/users/' + id + '?detail=' + true);
+            if (!response.ok) {
+                document.getElementById("report").innerHTML = await response.text();
+                document.getElementById('controls1').remove();
+            }
+            else {
+                const user = await response.json();
+                document.getElementById("pageTitle").innerHTML = "User details - " + user.name + " " + user.surname;
+                var row1 = document.createElement("tr");
+                var cell1 = document.createElement("td");
+                var cell2 = document.createElement("td");
+                cell1.innerHTML = "ID:";
+                cell2.innerHTML = user.id;
+
+                row1.appendChild(cell1);
+                row1.appendChild(cell2);
+
+                table.appendChild(row1);
+
+                var row2 = document.createElement("tr");
+                var cell3 = document.createElement("td");
+                var cell4 = document.createElement("td");
+                cell4.id = "table_name";
+                cell3.innerHTML = "Name:";
+                cell4.innerHTML = user.name + " " + user.surname;
+                name = user.name;
+                surname = user.surname;
+
+                row2.appendChild(cell3);
+                row2.appendChild(cell4);
+
+                table.appendChild(row2);
+
+              
+                var row3 = document.createElement("tr");
+                var cell5 = document.createElement("td");
+                var cell6 = document.createElement("td");
+                cell5.innerHTML = "PersonID:";
+                cell6.innerHTML = user.personID;
+
+                row3.appendChild(cell5);
+                row3.appendChild(cell6);
+
+                table.appendChild(row3);
+
+                var row4 = document.createElement("tr");
+                var cell7 = document.createElement("td");
+                var cell8 = document.createElement("td");
+                cell7.innerHTML = "UUID:";
+                cell8.innerHTML = user.uuid;
+
+                row4.appendChild(cell7);
+                row4.appendChild(cell8);
+
+                table.appendChild(row4);
+                
+                cont.appendChild(table);
+            }
+
+
+        }
+
+        function updateUserFormToggle() {
+            var elem = document.getElementById('updateForm');
+            if (elem == null) {
+                document.getElementById('update').value = "Cancel";
+                var form = document.createElement("form")
+                form.id = "updateForm";
+
+                var table = document.createElement("table");
+
+                var row1 = document.createElement("tr");
+                var cell1 = document.createElement("td");
+                var cell2 = document.createElement("td");
+
+
+                var label1 = document.createElement("label");
+                label1.htmlFor = "fname";
+                label1.innerHTML = "First name: "
+
+                var field1 = document.createElement("input");
+                field1.id = "fname";
+                field1.name = "fname";
+                field1.type = "text";
+                field1.value = name;
+                field1.required = true;
+
+                cell1.appendChild(label1);
+                cell2.appendChild(field1);
+
+                row1.appendChild(cell1);
+                row1.appendChild(cell2);
+
+                table.appendChild(row1);
+
+                var row2 = document.createElement("tr");
+                var cell3 = document.createElement("td");
+                var cell4 = document.createElement("td");
+
+
+                var label2 = document.createElement("label");
+                label2.htmlFor = "lname";
+                label2.innerHTML = "Last name:  "
+
+                var field2 = document.createElement("input");
+                field2.id = "lname";
+                field2.name = "lname";
+                field2.type = "text";
+                field2.value = surname;
+                field2.required = true;
+
+                cell3.appendChild(label2);
+                cell4.appendChild(field2);
+
+                row2.appendChild(cell3);
+                row2.appendChild(cell4);
+
+                table.appendChild(row2);
+
+                form.appendChild(table);
+                var button = document.createElement("input");
+                button.type = "button";
+                button.setAttribute("onClick", "updateUserFormSend()");
+                button.value = "Update";
+                form.appendChild(button);
+                document.getElementById("formsTable").appendChild(form)
+
+            }
+            else {
+                elem.remove();
+                document.getElementById('update').value = "Update";
+            }
+        }
+
+        async function updateUserFormSend() {
+            document.getElementById("report").innerHTML = "";
+            if ((document.forms["updateForm"]["fname"].value == "") || (document.forms["updateForm"]["lname"].value == "")) {
+                document.getElementById("report").innerHTML = "Both fields are mandatory.";
+            }
+            else {
+
+                const response = await fetch("http://localhost:8080/api/v1/users",
+                    {
+                        method: "PUT",
+                        body: JSON.stringify(
+                            {
+                                id: id,
+                                name: document.forms["updateForm"]["fname"].value,
+                                surname: document.forms["updateForm"]["lname"].value
+                            }
+                        ),
+                        headers: {
+                            "Content-type": "application/json; charset=UTF-8"
+                        }
+                    }
+                )
+                if (!response.ok) {
+                    document.getElementById("report").innerHTML = await response.text();
+                }
+                else {
+                    const user = await response.json();
+                    document.getElementById('table_name').innerHTML = user.name + " " + user.surname;
+                    name = user.name;
+                    surname = user.surname;
+                    updateUserFormToggle();
+                }
+
+            }
+        }
+
+        async function deleteUser() {
+
+            const response = await fetch("http://localhost:8080/api/v1/users/" + id,
+                {
+                    method: "DELETE",
+                }
+            )
+            if (!response.ok) {
+                document.getElementById("report").innerHTML = await response.text();
+            }
+            else {
+                window.location.replace("http://localhost:8080/index.html");
+            }
+
+        }
+
+
+    </script>
+</body>
+
+</html>

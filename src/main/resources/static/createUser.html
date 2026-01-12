@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <title>Create user | Genesis resources</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <table class="mainTable">
+        <tr>
+            <td class="sideBar" id="sideBar">
+
+            </td>
+            <td class="mainTableCell">
+                <h2>Add a new user</h2>
+                <div><b id="report"></b></div>
+
+                <form id="createForm">
+                    <table>
+                        <tr>
+                            <td>
+                                <label for="fname">First name: </label>
+                            </td>
+                            <td>
+                                <input type="text" name="fname" id="fname" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="lname">Last name: </label>
+
+                            </td>
+                            <td>
+                                <input type="text" name="lname" id="lname" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <label for="id">Personal ID:</label>
+                            </td>
+                            <td>
+                                <input type="text" name="id" id="id" />
+                            </td>
+                        </tr>
+                    </table>
+
+                    <input type="button" value="Create user" onclick="createUser()" />
+                </form>
+            </td>
+        </tr>
+    </table>
+
+    <script>
+        fetch('./sidebar.html').then((response) => {
+            return response.text();
+        })
+            .then((html) => {
+                document.getElementById("sideBar").innerHTML = html;
+                document.getElementById("create").style = "background: lightgray;";
+
+            })
+        async function createUser() {
+            document.getElementById("report").innerHTML = "";
+            if ((document.forms["createForm"]["fname"].value == "") || (document.forms["createForm"]["lname"].value == "") || (document.forms["createForm"]["id"].value == "")) {
+                document.getElementById("report").innerHTML = "All fields are mandatory";
+            }
+            else {
+
+                const response = await fetch("http://localhost:8080/api/v1/users",
+                    {
+                        method: "POST",
+                        body: JSON.stringify(
+                            {
+                                name: document.forms["createForm"]["fname"].value,
+                                surname: document.forms["createForm"]["lname"].value,
+                                personID: document.forms["createForm"]["id"].value
+                            }
+                        ),
+                        headers: {
+                            "Content-type": "application/json; charset=UTF-8"
+                        }
+                    }
+                )
+                if (!response.ok) {
+                    document.getElementById("report").innerHTML = await response.text();
+                }
+                else {
+                    const user = await response.json();
+                    document.getElementById("report").innerHTML = "User " + user.name + " " + user.surname + " (" + user.personID + ") succesfully created.";
+                    document.forms["createForm"]["fname"].value = "",
+                        document.forms["createForm"]["lname"].value = "",
+                        document.forms["createForm"]["id"].value = "";
+                }
+            }
+        }
+
+    </script>
+</body>
+
+</html>

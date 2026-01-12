@@ -1,0 +1,45 @@
+﻿html, body {
+    height: 100%;
+    margin: 0px;
+}
+
+.mainTable {
+    height: 100%;
+    min-height: 100%;
+    width: 100%;
+    
+}
+
+.sideBar {
+    width: 12em;
+
+}
+
+.sideBar div {
+        border-radius: 10px;
+        padding: 0.5em;
+    }
+
+.sideBar a
+{
+    color:black;
+    text-decoration:none;
+}
+.mainTable td {
+    vertical-align: baseline;
+}
+
+.sideBar .mainTable {
+    position: fixed;
+    width: fit-content;
+}
+
+.mainTableCell {
+    padding: 1em;
+}
+
+.horizontBar
+{
+    height:2px;
+    background-color:black;
+}

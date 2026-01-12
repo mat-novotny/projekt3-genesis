@@ -14,7 +14,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"name\":\"Matt\",\r\n    \"surname\":\"Roberts\",\r\n    \"personID\":\"cN1vZ8pE5sYx\"\r\n}",
+					"raw": "{\r\n    \"name\":\"Anthony\",\r\n    \"surname\":\"Moss\",\r\n    \"personID\":\"aO8kP3mZ6dIw\"\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -43,7 +43,7 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/api/v1/users",
+					"raw": "http://localhost:8080/api/v1/users?detail=true",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -57,8 +57,7 @@
 					"query": [
 						{
 							"key": "detail",
-							"value": "true",
-							"disabled": true
+							"value": "true"
 						}
 					]
 				}
@@ -71,7 +70,7 @@
 				"method": "GET",
 				"header": [],
 				"url": {
-					"raw": "http://localhost:8080/api/v1/users/2?detail=true",
+					"raw": "http://localhost:8080/api/v1/users/2",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -86,7 +85,8 @@
 					"query": [
 						{
 							"key": "detail",
-							"value": "true"
+							"value": "true",
+							"disabled": true
 						}
 					]
 				}
@@ -100,7 +100,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n    \"id\":\"1\",\r\n    \"name\":\"Jan\",\r\n    \"surname\":\"Novak\"\r\n}",
+					"raw": "{\r\n    \"id\":\"2\",\r\n    \"name\":\"John\",\r\n    \"surname\":\"Newman\"\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -108,7 +108,7 @@
 					}
 				},
 				"url": {
-					"raw": "http://localhost:8080/api/v1/users/1",
+					"raw": "http://localhost:8080/api/v1/users",
 					"protocol": "http",
 					"host": [
 						"localhost"
@@ -117,8 +117,7 @@
 					"path": [
 						"api",
 						"v1",
-						"users",
-						"1"
+						"users"
 					]
 				}
 			},
